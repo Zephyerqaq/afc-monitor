@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f5f2">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>随行 · AFC 监测台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f2;color:#142e2a;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{margin:auto;max-width:520px;padding:calc(17px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}button{font:inherit;font-weight:600;border:0;cursor:pointer;color:inherit;border-radius:14px;background:#e0ebe6;min-height:44px;padding:10px 14px;-webkit-tap-highlight-color:transparent}button:active{filter:brightness(.94)}button:disabled{opacity:.48;cursor:default}button:focus-visible{outline:3px solid #f0a932}button.primary{background:#08725d;color:white}header,.row,.head,nav,.buttons{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:16px}.brand{display:flex;align-items:center;gap:10px}h1,h2,p{margin:0}h1{font-size:21px;letter-spacing:.4px}h2{font-size:16px}small,.sub{color:#587069;font-size:12px}.brand small{display:block;letter-spacing:1.3px;font-weight:600;font-size:10px}.badge{border-radius:24px;display:inline-flex;align-items:center;gap:6px;background:#e2e8e5;color:#405650;font-size:13px;font-weight:600;padding:7px 11px}.badge:before{content:"";width:7px;height:7px;background:currentColor;border-radius:50%}.ok{color:#006b4b;background:#d0f5e4}.warn{color:#884009;background:#ffebc5}.err{color:#ad2b22;background:#ffe4de}
+nav{background:#e4eae6;border-radius:14px;padding:4px;margin:14px 0}nav button{flex:1;background:transparent;font-size:14px;border-radius:11px;min-height:38px;padding:7px 0;color:#516760}nav [aria-pressed=true]{background:white;box-shadow:0 1px 4px #20342d11;color:#103b32}
+.card{background:white;border:1px solid #e0e8e2;border-radius:20px;padding:16px;margin:12px 0}.scope{background:#0b352f;color:#f4fff9;border-radius:23px;padding:17px 18px 14px;position:relative}.scope small{color:#b7d7ce}.state{font-weight:600;color:#abf3ce;font-size:16px}.scope svg{display:block;width:100%;height:auto;margin:3px auto 4px;max-width:355px}.scope .row{padding-top:11px;border-top:1px solid #ffffff26}.scope .row div{flex:1}.scope .row div+div{border-left:1px solid #ffffff26;padding-left:20px}.num{font-size:30px;font-weight:600;line-height:1.2;letter-spacing:-.6px}.num em{font-size:14px;font-weight:400;font-style:normal;letter-spacing:0;margin-left:4px}.num small{font-size:12px;letter-spacing:0;margin-left:5px}.wheels,.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wheels{margin-top:11px}.wheel{border-radius:17px;background:white;padding:12px 14px;border:1px solid #dee6df}.wheel b{font-size:24px}.bar{height:5px;background:#e5eee9;border-radius:8px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:#13816a;border-radius:8px;width:0}.bar i.back{background:#d57837}
+.note{padding:11px 14px;border-radius:13px;margin:11px 0;font-size:13px;overflow-wrap:anywhere}.buttons button{flex:1}.grid{margin-top:14px;gap:17px 10px}.grid b{display:block;font-size:19px}.sub{margin:8px 0 0;line-height:1.65}.record{height:8px;margin:18px 0 8px}.buttons{margin-top:12px}footer{font-size:12px;color:#5a7068;text-align:center;margin:17px 0 0}details{font-size:13px;color:#486158;margin:15px 2px}summary{cursor:pointer;padding:6px 0}textarea{width:100%;height:160px;font-size:16px}#error:empty,[hidden]{display:none!important}#error{margin:12px 0}.file{display:block;color:#096a57;padding:14px 0;text-align:center} @media(max-width:355px){.num{font-size:24px}.wheel{padding:10px}main{padding-inline:10px}.card{padding:12px}} 
+</style></head>
+<body><main>
+<header><div class="brand"><svg width="39" height="39" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#08725d"/><path d="M8 17Q20 4 32 17M13 21Q20 13 27 21" stroke="#bcffda" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M20 21L26 32L20 29L14 32Z" fill="white"/></svg><div><h1>随行监测台</h1><small>AFC  /  01</small></div></div><span id="link" class="badge" role="status">未连接</span></header>
+<div class="buttons"><button id="connect" class="primary">连接小车</button><button id="demo">模拟演示</button></div>
+<div id="error" class="note warn" role="alert"></div>
+<nav aria-label="视图"><button id="liveTab" aria-pressed="true">实时监测</button><button id="logTab" aria-pressed="false">采集记录</button></nav>
+<section id="live">
+<div class="scope">
+<div class="head"><span id="state" class="state">等待数据</span><small id="seq">序号 —</small></div>
+<svg viewBox="0 0 340 156" aria-label="方位扇区，车右为正，显示范围正负90度">
+<defs><linearGradient id="beam" x2="0" y2="1"><stop stop-color="#7df2bd" stop-opacity=".43"/><stop offset="1" stop-color="#7df2bd" stop-opacity=".04"/></linearGradient></defs>
+<g fill="none" stroke="#397064" stroke-width="1"><path d="M46 143a124 124 0 0 1 248 0M87 143a83 83 0 0 1 166 0M128 143a42 42 0 0 1 84 0"/><path stroke-dasharray="3 4" d="M170 143V20M170 143L63 81M170 143L277 81M170 143L108 36M170 143L232 36"/><path d="M33 143H307"/></g>
+<g fill="#bdd8d2" text-anchor="middle" font-size="11"><text x="170" y="12">0°</text><text x="42" y="76">−60°</text><text x="298" y="76">+60°</text><text x="19" y="146">左</text><text x="321" y="146">右</text></g>
+<g id="needle" visibility="hidden"><path fill="url(#beam)" d="M170 143L151 21Q170 17 189 21Z"/><path stroke="#84efb8" stroke-width="2" d="M170 143V39"/><circle cx="170" cy="39" r="13" fill="#91ffc7" opacity=".2"/><circle cx="170" cy="39" r="6" fill="#95ffcf" stroke="#ecfff5" stroke-width="2"/></g>
+<path d="M170 130L179 150L170 146L161 150Z" fill="#f4fff9"/></svg>
+<div class="row"><div><small>信标方位</small><div class="num" id="angle">—</div></div><div><small>前方距离</small><div class="num"><span id="distance">—</span><em>mm</em></div></div></div>
+</div>
+<div class="wheels"><div class="wheel"><small>左轮实测</small><div><b id="left">—</b> <small>mm/s</small></div><div class="bar"><i id="leftBar"></i></div></div><div class="wheel"><small>右轮实测</small><div><b id="right">—</b> <small>mm/s</small></div><div class="bar"><i id="rightBar"></i></div></div></div>
+<div id="fault" class="note">等待车端故障码</div>
+<div class="card"><div class="head"><h2>控制参数</h2><small id="source">只读</small></div>
+<div class="grid"><div><small>目标距离</small><b id="target">—</b></div><div><small>速度上限</small><b id="limit">—</b></div><div><small>进入对准区</small><b id="enter">—</b></div><div><small>退出对准区</small><b id="exit">—</b></div></div></div>
+</section>
+<section id="log" hidden><div class="card"><div class="head"><h2>T11 · 60 秒采集</h2><small id="kind">尚未采集</small></div>
+<div class="bar record"><i id="progress"></i></div><div class="head"><b id="elapsed">0.0 s</b><small id="result">等待开始</small></div>
+<div class="grid" id="stats"></div><p class="sub">保持前台并避免锁屏。目标 600 对，缺序按相邻完整帧估计。发送总数请与车端串口核对。</p>
+<div class="buttons"><button class="primary" id="start" disabled>开始采集</button><button id="stop" disabled>提前结束</button></div>
+</div>
+<div id="export" class="card" hidden><h2>本轮记录</h2><p class="sub">仅保存在当前页面内存中。请在刷新或下一轮开始前导出。模拟记录不可作为实测。</p><div class="buttons"><button id="save">导出 CSV</button><button id="copy">复制文本</button></div><textarea aria-label="采集文本" readonly hidden id="csv"></textarea><p id="notice" class="sub"></p></div>
+<p class="sub">即使切换到记录页，实时异常仍会提示。采集时可返回实时监测查看方位。</p></section>
+<details><summary>如何连接和核对数据</summary>用支持 Web Bluetooth 的浏览器打开 HTTPS 页面，允许蓝牙，选择广播 AFC 服务的 AFC-01。断开其他 BLE 工具再连接。仪表扇区仅示意方向，超出 ±90° 时看数字。轮速条按限速显示，橙色代表反向。前方测距不代表目标身份。手机不控制小车，停车请使用实车开关。</details>
+<footer>只读遥测 · GATT v1 · 1.0.0</footer>
+</main>
+<script>
+'use strict';
+const uuid = i => '9c94100'+i+'-8a8c-42d4-9611-07c15b821140';
+const labels = {I:'等待',S:'搜索',A:'对准',F:'跟随',H:'保持',P:'停车',X:'故障'};
+const faults = ['信标异常','距离异常','急停','欠压','轮速异常','内部超时'];
+const word = x => x.includes('?') ? null : Number(x);
+function parse(i, raw) {
+  if (typeof raw!=='string' || !raw.length || raw.length>20 || /[^ -~]/.test(raw)) return null;
+  const f=raw.split(',');
+  if(i===1 && /^[0-9a-f]{2},[ISAFHPX],([+-]\d{4}|\?{5}),(\d{4}|\?{4}),[0-9a-f]{2}$/i.test(raw)
+     && labels[f[1]] && Math.abs(word(f[2]))<=1800 && parseInt(f[4],16)<64)
+    return {seq:parseInt(f[0],16),state:f[1],angle:word(f[2]),distance:word(f[3]),fault:parseInt(f[4],16)};
+  if(i===2 && /^[0-9a-f]{2},([+-]\d{4}|\?{5}),([+-]\d{4}|\?{5})$/i.test(raw))
+    return {seq:parseInt(f[0],16),left:word(f[1]),right:word(f[2])};
+  if(i===3 && /^\d{4},\d{4},\d{3},\d{3}$/.test(raw) && +f[0]>0 && +f[2]<+f[3])
+    return {target:+f[0],limit:+f[1],enter:+f[2],exit:+f[3]};
+  return null;
+}
+const hex = n => n.toString(16).padStart(2,'0').toUpperCase();
+const empty = () => ({a:0,b:0,pairs:0,gaps:0,bad:0,old:0,offline:0,configs:0});
+class Stream {
+  constructor(mode,t) {
+    this.mode=mode; this.since=t; this.last=null; this.frame=null; this.config=null;
+    this.wait=new Map(); this.stale=false; this.warn=''; this.rec=null;
+  }
+  start(t,iso) {
+    this.wait.clear();
+    this.rec={source:this.mode,iso,from:t,duration:0,status:'running',rows:[],...empty()};
+    this.row(t,'initial',null,this.config);
+  }
+  row(t,event,f=null,g=null) {
+    const b=this.rec;
+    if(!b || b.status!=='running')return;
+    const signed=x=>x==null?'':String(x);
+    b.rows.push([Math.floor(t-b.from),event,f?hex(f.seq):'',f?.state,signed(f?.angle),f?.distance,
+      f?hex(f.fault):'',signed(f?.left),signed(f?.right),g?.target,g?.limit,g?.enter,g?.exit].join(','));
+  }
+  finish(t,status) {
+    const b=this.rec;
+    if(!b || b.status!=='running')return;
+    b.duration=Math.min(60000,Math.floor(t-b.from));
+    b.status=b.duration===60000?'complete':status;
+  }
+  tick(t) {
+    if(this.rec && t-this.rec.from>=60000)this.finish(t,'complete');
+    for(const [key,v] of this.wait)if(t-v.time>500)this.wait.delete(key);
+    if(!this.stale && t-this.since>500){
+      this.frame=null;this.last=null;this.wait.clear();this.stale=true;
+      if(this.rec?.status==='running')this.rec.offline++;
+      this.row(t,'timeout');
+    }
+  }
+  feed(i,raw,t) {
+    this.tick(t);
+    const b=this.rec?.status==='running'?this.rec:null;
+    if(b)b[['','a','b','configs'][i]]++;
+    const d=parse(i,raw);
+    if(!d){
+      if(b)b.bad++;
+      if(i===3)this.config=null;
+      else {this.frame=null;this.wait.clear();this.warn='收到异常帧，等待有效数据';}
+      this.row(t,'invalid_'+i);return;
+    }
+    if(i===3){this.config=d;this.row(t,'config',null,d);return;}
+    const delta=this.last==null?1:(d.seq-this.last+256)%256;
+    if(delta===0 || delta>=128){if(b)b.old++;return;}
+    const pair=this.wait.get(d.seq)||{time:t};
+    if(pair[i]){if(b)b.old++;return;}
+    pair[i]=d;this.wait.set(d.seq,pair);
+    if(!pair[1]||!pair[2])return;
+    if(b){
+      if(b.pairs && this.last!=null)b.gaps+=delta-1;
+      b.pairs++;
+    }
+    this.last=d.seq;this.since=t;this.stale=false;this.warn='';
+    this.frame={...pair[1],...pair[2]};
+    this.row(t,'pair',this.frame,this.config);
+    for(const key of this.wait.keys()){
+      const diff=(key-d.seq+256)%256;
+      if(!diff||diff>=128)this.wait.delete(key);
+    }
+  }
+}
+function csvText(b) {
+  const head='source,start_utc,app_version,status,duration_ms,rx_position,rx_speed,config_updates,pairs,gaps,invalid,old_or_duplicate,timeouts,elapsed_ms,event,seq_hex,state,bearing_ddeg,range_mm,fault_hex,left_mm_s,right_mm_s,target_mm,limit_mm_s,enter_ddeg,exit_ddeg';
+  const prefix=[b.source,b.iso,'1.0.0',b.status,b.duration,b.a,b.b,b.configs,b.pairs,b.gaps,b.bad,b.old,b.offline].join(',');
+  return [head,...b.rows.map(row=>prefix+','+row)].join('\r\n')+'\r\n';
+}
+// GATT lifecycle. A superseded session never forwards values to a newer one.
+async function subscribe(device,active,receive,lost) {
+  const clean=[];
+  let closed=false;
+  function close(){
+    if(closed)return;
+    closed=true;
+    for(const f of clean)f();
+    if(device.gatt.connected)device.gatt.disconnect();
+  }
+  function check(){if(!active()||closed)throw Error('连接已取消');}
+  function listen(o,event,f){
+    o.addEventListener(event,f);clean.push(()=>o.removeEventListener(event,f));
+  }
+  listen(device,'gattserverdisconnected',()=>{if(active())lost();close();});
+  try{
+    const server=await device.gatt.connect();check();
+    const service=await server.getPrimaryService(uuid(0));check();
+    for(const i of [3,1,2]){
+      const ch=await service.getCharacteristic(uuid(i));check();
+      if(!ch.properties.notify||!ch.properties.read)throw Error('特征缺少 Read 或 Notify');
+      const emit=v=>{
+        if(!active()||closed)return;
+        let raw='';
+        if(v && v.byteLength<=20)for(let j=0;j<v.byteLength;j++)raw+=String.fromCharCode(v.getUint8(j));
+        receive(i,raw);
+      };
+      listen(ch,'characteristicvaluechanged',e=>emit(e.target.value));
+      await ch.startNotifications();check();
+      // Some browsers also fire a value event for the initial read.
+      if(i===3){const value=await ch.readValue();check();emit(value);}
+    }
+    return close;
+  }catch(e){close();throw e;}
+}
+const $=id=>document.getElementById(id), now=()=>performance.now();
+const set=(id,v)=>{const s=String(v);if($(id).textContent!==s)$(id).textContent=s;};
+let stream=null,record=null,pending=false,session=0,release=null,message='',demoTime=0,counter=0;
+const metrics={pairs:'完整快照',gaps:'估计缺序',a:'方位通知',b:'轮速通知',bad:'无效报文',old:'重复或旧帧',offline:'超时次数',configs:'参数更新'};
+for(const [key,title] of Object.entries(metrics)){
+  const box=document.createElement('div'),label=document.createElement('small'),value=document.createElement('b');
+  label.textContent=title;value.id='count-'+key;box.append(label,value);$('stats').append(box);
+}
+function showLog(yes){
+  $('live').hidden=yes;$('log').hidden=!yes;
+  $('liveTab').setAttribute('aria-pressed',!yes);$('logTab').setAttribute('aria-pressed',yes);
+}
+$('liveTab').onclick=()=>showLog(false);$('logTab').onclick=()=>showLog(true);
+function end(reason=''){
+  ++session;
+  stream?.finish(now(),'interrupted');
+  stream=null;pending=false;message=reason;
+  if(release){const fn=release;release=null;fn();}
+  paint();
+}
+async function connect(){
+  if(stream||pending){end();return;}
+  if(!navigator.bluetooth?.requestDevice){
+    message='此页面无法访问蓝牙。请用 Bluefy 打开 HTTPS 链接并允许蓝牙。';paint();return;
+  }
+  const id=++session;
+  const active=()=>id===session;
+  pending=true;message='';paint();
+  let timeout;
+  try{
+    const device=await navigator.bluetooth.requestDevice({filters:[{services:[uuid(0)]}]});
+    if(!active())return;
+    if(device.name && device.name!=='AFC-01')throw Error('请选 AFC-01');
+    const data=new Stream('ble',now());
+    timeout=setTimeout(()=>{if(active())end('连接超时，请确认车端广播与服务。');},15000);
+    const dispose=await subscribe(device,active,(i,v)=>data.feed(i,v,now()),()=>end('设备已断开，请重新连接。'));
+    if(!active()){dispose();return;}
+    release=dispose;stream=data;pending=false;
+  }catch(e){
+    if(active())end(e.name==='NotFoundError'?'未选择设备。请确认车端正在广播。':'连接失败，请检查蓝牙权限与 GATT 服务。'+e.message);
+  }finally{clearTimeout(timeout);paint();}
+}
+$('connect').onclick=connect;
+$('demo').onclick=()=>{
+  if(stream||pending)return;
+  message='';demoTime=now();counter=0;
+  stream=new Stream('simulation',demoTime);stream.feed(3,'1000,0600,080,120',demoTime);tick();
+};
+function tick(){
+  const t=now();
+  if(stream?.mode==='simulation' && t>=demoTime+counter*100){
+    counter=Math.floor((t-demoTime)/100);
+    const seq=hex(counter%256),angle=Math.round(325*Math.sin(counter/23+.6));
+    const speed=Math.round(320+120*Math.cos(counter/17));
+    const signed=x=>(x<0?'-':'+')+String(Math.abs(x)).padStart(4,'0');
+    const lost=counter%160>=147;
+    stream.feed(1,lost?seq+',P,?????,????,03':seq+',F,'+signed(angle)+','+Math.round(1280+135*Math.sin(counter/13))+',00',t);
+    stream.feed(2,seq+','+signed(lost?0:speed+Math.round(angle/3))+','+signed(lost?0:speed-Math.round(angle/3)),t);
+    counter++;
+  }
+  stream?.tick(t);paint();
+}
+function paint(){
+  const f=stream?.frame,g=stream?.config,sim=stream?.mode==='simulation',running=record?.status==='running';
+  const fault=f?faults.filter((_,i)=>f.fault & (1<<i)).join(' · '):'';
+  const issues=fault||(f?.state==='X'?'车端报告故障':'');
+  set('link',pending?'连接中':!stream?'未连接':sim?'模拟数据':stream.stale?'数据失联':f?'已连接':'等待快照');
+  $('link').className='badge '+(sim?'warn':stream?.stale?'err':f?'ok':'');
+  set('connect',pending?'取消连接':stream?(sim?'退出模拟':'断开连接'):'连接小车');
+  $('demo').hidden=!!stream||pending;
+  set('error',[message,sim?'模拟演示 · 非实测数据':'',stream?.stale?'超过 500 ms 未收到完整快照':'',stream?.warn,stream&&!g?'控制参数不可用':'',$('live').hidden?issues:'',running&&!$('live').hidden?'采集中 · '+Math.floor((now()-record.from)/1000)+' / 60 秒':''].filter(Boolean).join(' ｜ '));
+  set('state',f?labels[f.state]:stream?.stale?'数据失联':'等待数据');
+  set('seq',f?'序号 '+hex(f.seq):'序号 —');
+  const a=f?.angle;
+  set('angle',a==null?'—':(a>0?'+':'')+(a/10).toFixed(1)+'°');
+  $('needle').setAttribute('visibility',a!=null&&Math.abs(a)<=900?'visible':'hidden');
+  $('needle').setAttribute('transform','rotate('+((a??0)/10)+' 170 143)');
+  set('distance',f?.distance??'—');
+  for(const side of ['left','right']){
+    const speed=f?.[side],bar=$(side+'Bar');
+    set(side,speed??'—');bar.style.width=(g?.limit&&speed!=null?Math.min(100,Math.abs(speed)*100/g.limit):0)+'%';
+    bar.className=speed<0?'back':'';
+  }
+  set('fault',f?hex(f.fault)+'  ·  '+(issues||'未报告故障'):'等待车端故障码');
+  $('fault').className='note '+(issues?'err':f?'ok':'');
+  set('source',sim?'模拟参数':g?'车端只读':'只读');
+  set('target',g?g.target+' mm':'—');set('limit',g?g.limit+' mm/s':'—');
+  for(const key of ['enter','exit'])set(key,g?'±'+(g[key]/10).toFixed(1)+'°':'—');
+  $('start').disabled=running||!f||!g;$('stop').disabled=!running;
+  $('export').hidden=!record||running;
+  const elapsed=running?now()-record.from:record?.duration||0;
+  $('progress').style.width=Math.min(100,elapsed/600)+'%';
+  set('elapsed',(elapsed/1000).toFixed(1)+' s');
+  set('kind',!record?'尚未采集':record.source==='simulation'?'模拟 · 非实测':'BLE · 手机接收');
+  set('result',({running:'正在采集',complete:'计时结束',stopped:'提前结束',interrupted:'采集中断'})[record?.status]||'请先连接或启动模拟');
+  for(const key in metrics)set('count-'+key,record?.[key]??0);
+}
+$('start').onclick=()=>{
+  if(!stream||record?.status==='running')return;
+  if(record&&!confirm('新一轮会覆盖本页上一轮记录，确认已保存？'))return;
+  const t=now();stream.tick(t);
+  if(!stream.frame||!stream.config)return;
+  stream.start(t,new Date().toISOString());record=stream.rec;
+  $('csv').hidden=true;$('csv').value='';set('notice','');paint();
+};
+$('stop').onclick=()=>{stream?.finish(now(),'stopped');paint();};
+$('save').onclick=()=>{
+  const a=document.createElement('a');
+  a.download='afc-'+record.source+'-'+record.iso.replace(/[^0-9]/g,'')+'.csv';
+  const url=URL.createObjectURL(new Blob([csvText(record)],{type:'text/csv;charset=utf-8'}));
+  a.href=url;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  set('notice','若浏览器不支持下载，请用复制文本并保存为 CSV。');
+};
+$('copy').onclick=async()=>{
+  const text=csvText(record);
+  try{await navigator.clipboard.writeText(text);set('notice','已复制本轮 CSV。');}
+  catch{const area=$('csv');area.hidden=false;area.value=text;area.focus();area.select();set('notice','请手动复制上方文本。');}
+};
+function suspend(){if(stream||pending)end('页面离开前台，已结束会话。请重新连接。');}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();});
+window.addEventListener('pagehide',suspend);
+paint();setInterval(tick,50);
+</script></body></html>
